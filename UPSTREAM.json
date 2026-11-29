@@ -1,0 +1,77 @@
+{
+  "adapted_source_docs": {},
+  "canonical_files": {
+    "LICENSE": {
+      "sha256": "3631a77cf734d42eaac93a54e81ec29978a0664d588260fe1acce933efafcc86",
+      "source_path": "integrations/codefyui-pixelcanvas/LICENSE"
+    },
+    "cdui.plugin.toml": {
+      "sha256": "64bcbc18af085325960ec7faa4980141056596f5aa5de56d8caaa36349c6c4e6",
+      "source_path": "integrations/codefyui-pixelcanvas/cdui.plugin.toml"
+    },
+    "docs/GenerateScene.md": {
+      "sha256": "81e5767c36996406f6e19e1b55980eb2cea4e30dcdd919f4ea74cf0b9f1cd80c",
+      "source_path": "integrations/codefyui-pixelcanvas/docs/GenerateScene.md"
+    },
+    "examples/Pixelcanvas/Edit-Portable-JSON/graph.json": {
+      "sha256": "c3ad62b1885d2b96f017bfb19ccb8c578970754279346feb3895f745f2e8c18f",
+      "source_path": "integrations/codefyui-pixelcanvas/examples/Pixelcanvas/Edit-Portable-JSON/graph.json"
+    },
+    "examples/Pixelcanvas/Generate-Scene/graph.json": {
+      "sha256": "b4f915297cfe27e1f382d5d7ef6a6eab0196c0d86e2634754228d71adfe7448c",
+      "source_path": "integrations/codefyui-pixelcanvas/examples/Pixelcanvas/Generate-Scene/graph.json"
+    },
+    "examples/Pixelcanvas/Glaze-Linework/graph.json": {
+      "sha256": "2cb12bb4cb7515ffff2916fca1feaaebd1266ff43e6300b3ab6286d6e4d228c5",
+      "source_path": "integrations/codefyui-pixelcanvas/examples/Pixelcanvas/Glaze-Linework/graph.json"
+    },
+    "examples/Pixelcanvas/Ink-Edit/graph.json": {
+      "sha256": "29dc5f737a0c0dd5595ee49edf70ec2bdb5ff62abb525e006b415f79d9727460",
+      "source_path": "integrations/codefyui-pixelcanvas/examples/Pixelcanvas/Ink-Edit/graph.json"
+    },
+    "examples/Pixelcanvas/Recolor-Region/graph.json": {
+      "sha256": "b608d6cb9b5e6b04d8609d15e066cf627f4289738e1fe57d19cbb10e2f051dfb",
+      "source_path": "integrations/codefyui-pixelcanvas/examples/Pixelcanvas/Recolor-Region/graph.json"
+    },
+    "examples/Pixelcanvas/Split-One-Stroke/graph.json": {
+      "sha256": "bcd9432594df93c748538b949b86bb9b855892c3f37bb14ca80029ed749d6e36",
+      "source_path": "integrations/codefyui-pixelcanvas/examples/Pixelcanvas/Split-One-Stroke/graph.json"
+    },
+    "image_tensor.py": {
+      "sha256": "d7c09bf87174e74e0b33bc4387e8f525c48be1eaa4bf380aace41f1270cae93d",
+      "source_path": "integrations/codefyui-pixelcanvas/image_tensor.py"
+    },
+    "nodes/generate_scene.py": {
+      "sha256": "a10a129f062792d1133d773019fefa73cd89c0b29d54141ed22d07ee57b00bca",
+      "source_path": "integrations/codefyui-pixelcanvas/nodes/generate_scene.py"
+    },
+    "nodes/recolor_region.py": {
+      "sha256": "5b9eeba70630aed6633e49c705f731c2ec78574c7ec1e18e55c1a98a3cf83d81",
+      "source_path": "integrations/codefyui-pixelcanvas/nodes/recolor_region.py"
+    },
+    "nodes/strokes.py": {
+      "sha256": "1e9a9c165265be2fb14fb4163131e085f83fb5f38fb86c3b1fc9d891386c9907",
+      "source_path": "integrations/codefyui-pixelcanvas/nodes/strokes.py"
+    },
+    "skills/edit-pixelcanvas-strokes/SKILL.md": {
+      "sha256": "d3ccdd210d02c7a05ab88c0c5b347232b7c44edfe86b31edaa1cd6fa71b5475a",
+      "source_path": "integrations/codefyui-pixelcanvas/skills/edit-pixelcanvas-strokes/SKILL.md"
+    },
+    "skills/edit-pixelcanvas-strokes/references/graph.md": {
+      "sha256": "7fee8db6533273546bc1d130859c70fbdcc0dd8887bb08070c489058cab456cc",
+      "source_path": "integrations/codefyui-pixelcanvas/skills/edit-pixelcanvas-strokes/references/graph.md"
+    }
+  },
+  "format": 1,
+  "scope": "Listed canonical files are byte-identical to the committed source blobs. This repository is not an exact subtree mirror.",
+  "source_commit": "8a5ed410d86a32cab3b02eafb1645888f962bea0",
+  "source_repository": "https://github.com/treeleaves30760/pixelcanvas",
+  "source_subdirectory": "integrations/codefyui-pixelcanvas",
+  "standalone_files": {
+    ".github/workflows/tests.yml": "Standalone repository CI.",
+    ".gitignore": "Standalone packaging, dependency or repository metadata.",
+    "README.md": "Standalone installation, usage and verification guide.",
+    "tests/test_installed_strokes.py": "Standalone test or test-environment configuration; no runtime parity claim.",
+    "tests/test_scene_and_region.py": "Standalone test or test-environment configuration; no runtime parity claim."
+  }
+}
