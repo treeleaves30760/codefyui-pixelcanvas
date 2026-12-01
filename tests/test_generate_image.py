@@ -1,11 +1,9 @@
 """Offline wire-contract tests. All node executions have fake environment and transport."""
 
 import base64
-import importlib.util
 import io
 import json
 import os
-from pathlib import Path
 import ssl
 import struct
 from queue import SimpleQueue
@@ -24,11 +22,12 @@ from app.core.node_registry import registry
 from app.nodes.control.start_node import StartNode
 from app.nodes.io.image_writer_node import ImageWriterNode
 
-# Load the node from this checkout or installed copy by path: no sys.path or pytest.ini needed.
-ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("pixelcanvas_generate_image_under_test", ROOT / "nodes" / "generate_image.py")
-gen = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(gen)
+from app.api.routes_examples import load_example
+from app.core.runtime import initialize_runtime
+
+# Run in a CodefyUI 3.5.0 backend after normal pack installation (see README.md): test the installed module.
+initialize_runtime()
+from cdui_plugins.pixelcanvas.nodes import generate_image as gen  # noqa: E402
 
 
 # Synthetic PNG: every row starts with the PNG filter byte 0, then RGB pixels.
@@ -211,11 +210,10 @@ def test_no_identity_or_cancelled_run_never_sends(wire):
 
 
 @pytest.mark.asyncio
-async def test_real_engine_image_writer_roundtrip(wire, tmp_path, pytestconfig):
+async def test_real_engine_image_writer_roundtrip(wire, tmp_path):
     _, dial = wire
     _reply(dial, _envelope(_png()))
-    example = ROOT / "examples" / "Pixelcanvas" / "Generate-One-Image" / "graph.json"
-    graph = json.loads(example.read_text(encoding="utf-8"))
+    graph = await load_example("plugin:pixelcanvas/Pixelcanvas/Generate-One-Image")
     source, = [n for n in graph["nodes"] if n["type"] == "pixelcanvas:GenerateImage"]
     assert source["data"]["params"]["allow_paid_request"] is False
     source["data"]["params"]["allow_paid_request"] = True
@@ -245,19 +243,16 @@ def _tile_fixture():
 
 
 @pytest.mark.asyncio
-async def test_installed_generate_then_ink(wire, tmp_path, pytestconfig):
-    from app.core.runtime import initialize_runtime
+async def test_installed_generate_then_ink(wire, tmp_path):
     from pixelcanvas.stroke_flow import loads_paths
 
-    initialize_runtime()
-    from cdui_plugins.pixelcanvas.nodes import generate_image as installed
+    installed = gen
 
     env, dial = wire
     original = _tile_fixture()
     rows = b"".join(b"\0" + row.tobytes() for row in original)
     _reply(dial, _envelope(_png(rows=rows)))
-    example = ROOT / "examples" / "Pixelcanvas" / "Generate-Then-Ink" / "graph.json"
-    graph = json.loads(example.read_text(encoding="utf-8"))
+    graph = await load_example("plugin:pixelcanvas/Pixelcanvas/Generate-Then-Ink")
     nodes, edges = graph["nodes"], graph["edges"]
     assert not validate_graph(nodes, edges)
     source, = [n for n in nodes if n["type"] == "pixelcanvas:GenerateImage"]
