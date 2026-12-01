@@ -15,7 +15,7 @@ POSIX shell (macOS/Linux):
 ```sh
 cd /path/to/CodefyUI
 export CDU="$PWD"
-export CORE_SHA=39bb87d346ab28d8d4a77e61b67ae66aaeb1bf82
+export CORE_SHA=e7123f7d8760fe0ad78d7b0071f413210173c40e
 uv pip install --python "$CDU/backend/.venv/bin/python" --reinstall-package pixelcanvas \
   "pixelcanvas @ git+https://github.com/treeleaves30760/pixelcanvas.git@$CORE_SHA"
 "$CDU/backend/.venv/bin/python" -c 'from pixelcanvas.stroke_flow import trace_paths, edit_paths, render_paths; from pixelcanvas.stroke_sculpt import select_mask, bend_paths, split_path; from pixelcanvas.stroke_pick import nearest_paths'
@@ -24,7 +24,7 @@ uv pip install --python "$CDU/backend/.venv/bin/python" --reinstall-package pixe
 PowerShell (Windows), from the CodefyUI checkout root:
 
 ```powershell
-$CoreSha = '39bb87d346ab28d8d4a77e61b67ae66aaeb1bf82'
+$CoreSha = 'e7123f7d8760fe0ad78d7b0071f413210173c40e'
 uv pip install --python .\backend\.venv\Scripts\python.exe --reinstall-package pixelcanvas "pixelcanvas @ git+https://github.com/treeleaves30760/pixelcanvas.git@$CoreSha"
 & .\backend\.venv\Scripts\python.exe -c 'from pixelcanvas.stroke_flow import trace_paths, edit_paths, render_paths; from pixelcanvas.stroke_sculpt import select_mask, bend_paths, split_path; from pixelcanvas.stroke_pick import nearest_paths'
 ```
@@ -151,7 +151,7 @@ cd "$trial/host"
 export CODEFYUI_USER_DATA_DIR="$trial/user" CODEFYUI_PORT=19643  # use an unused local port
 (cd backend && uv sync --frozen --extra dev --python 3.11)
 uv pip install --python backend/.venv/bin/python --reinstall-package pixelcanvas \
-  'pixelcanvas @ git+https://github.com/treeleaves30760/pixelcanvas.git@39bb87d346ab28d8d4a77e61b67ae66aaeb1bf82'
+  'pixelcanvas @ git+https://github.com/treeleaves30760/pixelcanvas.git@e7123f7d8760fe0ad78d7b0071f413210173c40e'
 ./cdui plugin install --no-confirm --accept-capabilities "$PACK"
 installed="$CODEFYUI_USER_DATA_DIR/plugins/pixelcanvas"
 (cd backend && .venv/bin/python -B -m pytest -q -p no:cacheprovider "$installed/tests")

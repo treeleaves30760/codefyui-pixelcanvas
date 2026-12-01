@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 30
     env:
       HOST_SHA: e9da5a00b6a5d26dcedf8202d419093642ec935f
-      CORE_SHA: 39bb87d346ab28d8d4a77e61b67ae66aaeb1bf82
+      CORE_SHA: e7123f7d8760fe0ad78d7b0071f413210173c40e
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v4
