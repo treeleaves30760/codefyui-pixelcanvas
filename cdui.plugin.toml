@@ -1,11 +1,14 @@
 [plugin]
 id = "pixelcanvas"
 name = "Pixelcanvas Strokes"
-version = "0.1.0"
+version = "0.2.0"
 schema_version = 1
 requires_codefyui = ">=3.5.0,<3.6"
-description = "Trace images to editable stroke JSON, inspect path IDs, change selected paths and render the result."
+description = "Trace images to editable stroke JSON, inspect path IDs, change selected paths and render the result. Optional paid OpenAI image node, off by default."
 license = "MIT"
 
-# This pack uses the shared stroke_flow API from the matching local pixelcanvas
-# checkout. See README.md. No public-index dependency, capabilities or trust grant.
+# The stroke, scene and photo nodes use the pinned pixelcanvas engine (see README.md) and run offline.
+# Only pixelcanvas:GenerateImage uses these grants: it reads PIXELCANVAS_OPENAI_IMAGE_KEY from the
+# worker environment and posts to api.openai.com, and only when its allow_paid_request switch is on.
+[security]
+capabilities = ["network", "process-env"]

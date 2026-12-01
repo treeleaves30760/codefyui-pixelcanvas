@@ -219,7 +219,8 @@ async def test_installed_gallery_graphs_load_and_validate():
     from app.core.graph_engine import validate_graph
 
     gallery = {entry["path"] for entry in await list_examples() if entry["source"] == "plugin:pixelcanvas"}
-    for slug in ("Ink-Edit", "Edit-Portable-JSON", "Generate-Scene", "Recolor-Region", "Glaze-Linework"):
+    for slug in ("Ink-Edit", "Edit-Portable-JSON", "Generate-Scene", "Recolor-Region", "Glaze-Linework",
+                 "Split-One-Stroke", "Generate-One-Image", "Generate-Then-Ink"):
         path = "plugin:pixelcanvas/Pixelcanvas/" + slug
         assert path in gallery
         graph = await load_example(path)

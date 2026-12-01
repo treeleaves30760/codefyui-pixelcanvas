@@ -1,14 +1,14 @@
 name: Installed plugin (CodefyUI 3.5.0)
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   cpu:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     env:
       HOST_SHA: e9da5a00b6a5d26dcedf8202d419093642ec935f
-      CORE_SHA: 8a5ed410d86a32cab3b02eafb1645888f962bea0
+      CORE_SHA: 39bb87d346ab28d8d4a77e61b67ae66aaeb1bf82
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v4
@@ -29,19 +29,26 @@ jobs:
           uv venv --python 3.11
           uv pip install --python .venv/bin/python --torch-backend cpu -e '.[dev]'
           uv pip install --python .venv/bin/python --reinstall-package pixelcanvas "pixelcanvas @ git+https://github.com/treeleaves30760/pixelcanvas.git@$CORE_SHA"
-      - name: Install with stock scanner; run installed tests and galleries
+      - name: Install with stock scanner; run installed tests (mock OpenAI, no credentials) and galleries
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/host"
           export CODEFYUI_USER_DATA_DIR="$RUNNER_TEMP/plugin-user" CODEFYUI_PORT=19743
-          ./cdui plugin install --no-confirm "$GITHUB_WORKSPACE"
+          unset PIXELCANVAS_OPENAI_IMAGE_KEY
+          ./cdui plugin install --no-confirm --accept-capabilities "$GITHUB_WORKSPACE"
           installed="$CODEFYUI_USER_DATA_DIR/plugins/pixelcanvas"
+          cmp "$GITHUB_WORKSPACE/nodes/generate_image.py" "$installed/nodes/generate_image.py"
           cd backend
-          .venv/bin/python -B -m pytest -q -p no:cacheprovider "$installed/tests"
-          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/treeleaves30760/pixelcanvas/$CORE_SHA/examples/stroke-flow/mug.jpg" --output data/images/mug.jpg
-          echo '66ac20bea749a16e7e1f1b542ecb91cba9c64c378cfbd33d83172bd7aba8943c  data/images/mug.jpg' | sha256sum --check
+          PYTHONPATH="$PWD" .venv/bin/python -B -m pytest -q -p no:cacheprovider "$installed/tests"
+          cp "$GITHUB_WORKSPACE/example_inputs/mug.png" data/images/mug.png
           for graph in "$installed"/examples/Pixelcanvas/*/graph.json; do
-            .venv/bin/python -B run_graph.py --device cpu "$graph"
+            case "$graph" in
+              */Generate-One-Image/*|*/Generate-Then-Ink/*)
+                # paid node, switch off: validate only, never run
+                .venv/bin/python -B run_graph.py --validate-only --device cpu "$graph" ;;
+              *)
+                .venv/bin/python -B run_graph.py --device cpu "$graph" ;;
+            esac
           done
           test "$(find data/output/pixelcanvas -maxdepth 1 -name '*.png' | wc -l)" -eq 6
