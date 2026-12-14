@@ -85,6 +85,8 @@ def test_wire_and_tensor(wire):
     args, kw = dial.call_args
     assert args == ("api.openai.com",) and kw["port"] == 443 and 0 < kw["timeout"] <= 180
     assert kw["context"].check_hostname and kw["context"].verify_mode == ssl.CERT_REQUIRED
+    assert kw["context"].minimum_version >= ssl.TLSVersion.TLSv1_2
+    assert kw["context"].keylog_filename is None
     conn = dial.return_value
     (method, path, body), options = conn.request.call_args
     assert (method, path) == ("POST", "/v1/images/generations")
@@ -188,6 +190,22 @@ def test_slow_headers_or_eof_closes_without_retry(wire, clock):
         _execute({}, VALID)
     assert dial.call_count == dial.return_value.request.call_count == 1
     dial.return_value.close.assert_called_once()
+
+
+@pytest.mark.parametrize("floor", [ssl.TLSVersion.MINIMUM_SUPPORTED, ssl.TLSVersion.TLSv1_3])
+def test_tls_floor_only_raises_weak_defaults(wire, floor):
+    _, dial = wire
+    _reply(dial, status=400)
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    ctx.minimum_version = floor
+    # Leave the real ssl module intact: SSLContext property setters use its class.
+    with patch.object(gen, "ssl") as tls, pytest.raises(gen.ImageRequestError, match="HTTP 400"):
+        tls.SSLContext.return_value = ctx
+        tls.TLSVersion = ssl.TLSVersion
+        _execute({}, VALID)
+    assert dial.call_args.kwargs["context"] is ctx
+    assert ctx.minimum_version == max(floor, ssl.TLSVersion.TLSv1_2)
+    assert ctx.check_hostname and ctx.verify_mode == ssl.CERT_REQUIRED
 
 
 def test_setup_error_does_not_echo_provider_configuration(wire):
