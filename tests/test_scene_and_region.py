@@ -1,5 +1,7 @@
 """Offline acceptance of scene and photo nodes discovered from the installed pack."""
 
+import inspect
+
 import numpy as np
 import pytest
 import torch
@@ -48,7 +50,10 @@ async def test_installed_scene_thumbnails_are_separate_from_full_size_ink():
 @pytest.mark.asyncio
 async def test_sixth_gallery_example_can_split_then_recolor_only_the_tail():
     path = "plugin:pixelcanvas/Pixelcanvas/Split-One-Stroke"
-    assert path in {g["path"] for g in await list_examples()}
+    entries = list_examples()
+    if inspect.isawaitable(entries):
+        entries = await entries
+    assert path in {g["path"] for g in entries}
     graph = await load_example(path)
     assert validate_graph(graph["nodes"], graph["edges"]) == []
     params = {node["type"]: node["data"]["params"] for node in graph["nodes"]}

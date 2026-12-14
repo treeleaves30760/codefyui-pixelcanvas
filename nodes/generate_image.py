@@ -18,6 +18,7 @@ from app.core.node_base import BaseNode, DataType, ParamDefinition, ParamType, P
 
 
 _KEY_ENV = "PIXELCANVAS_OPENAI_IMAGE_KEY"
+_JSON_TYPE = "application/json"
 _DEFAULT_MODEL = "gpt-image-2.5-flare"
 _SIDE = 1024
 _MAX_PNG = 6 * 1024 * 1024
@@ -75,7 +76,7 @@ def _read_body(response, deadline):
         raise ImageRequestError(f"OpenAI Images returned HTTP {response.status}.")
     content_type = response.getheader("Content-Type", "").partition(";")[0].strip().lower()
     encoding = response.getheader("Content-Encoding", "identity").strip().lower()
-    if content_type != "application/json" or encoding != "identity":
+    if content_type != _JSON_TYPE or encoding != "identity":
         raise ImageRequestError("Expected an uncompressed OpenAI Images JSON response.")
     length = response.getheader("Content-Length")
     if length is not None and (not re.fullmatch(r"[0-9]{1,10}", length) or int(length) > _MAX_BODY):
@@ -103,12 +104,14 @@ def _generate(body, key):
     try:
         tls = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         tls.load_default_certs()
+        # Never relax a stricter TLS floor supplied by the worker runtime.
+        tls.minimum_version = max(tls.minimum_version, ssl.TLSVersion.TLSv1_2)
         conn = http.client.HTTPSConnection("api.openai.com", port=443, timeout=_TIMEOUT, context=tls)
         conn.set_debuglevel(0)
         conn.request("POST", "/v1/images/generations", json.dumps(body).encode("utf-8"), headers={
             "Authorization": "Bearer " + key,
-            "Content-Type": "application/json",
-            "Accept": "application/json",
+            "Content-Type": _JSON_TYPE,
+            "Accept": _JSON_TYPE,
             "Accept-Encoding": "identity",
         })
         with conn.getresponse() as response:

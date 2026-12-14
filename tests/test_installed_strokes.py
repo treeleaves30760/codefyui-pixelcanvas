@@ -1,5 +1,6 @@
 """Run in an isolated CodefyUI 3.5.0 backend *after* normal local pack installation."""
 
+import inspect
 import json
 
 import numpy as np
@@ -218,7 +219,11 @@ async def test_installed_gallery_graphs_load_and_validate():
     from app.api.routes_examples import list_examples, load_example
     from app.core.graph_engine import validate_graph
 
-    gallery = {entry["path"] for entry in await list_examples() if entry["source"] == "plugin:pixelcanvas"}
+    # 3.5.0 declared this route async; later hosts list local examples synchronously.
+    entries = list_examples()
+    if inspect.isawaitable(entries):
+        entries = await entries
+    gallery = {entry["path"] for entry in entries if entry["source"] == "plugin:pixelcanvas"}
     for slug in ("Ink-Edit", "Edit-Portable-JSON", "Generate-Scene", "Recolor-Region", "Glaze-Linework",
                  "Split-One-Stroke", "Generate-One-Image", "Generate-Then-Ink"):
         path = "plugin:pixelcanvas/Pixelcanvas/" + slug
